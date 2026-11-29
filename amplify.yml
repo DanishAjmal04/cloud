@@ -1,0 +1,33 @@
+# AWS Amplify Hosting build spec (Gen 2 full-stack).
+# Every push to a connected branch (e.g. main) runs this: the backend phase
+# deploys the CDK stacks for that branch and writes amplify_outputs.json, then
+# the frontend phase builds the Vite app against those outputs.
+version: 1
+backend:
+  phases:
+    preBuild:
+      commands:
+        - nvm install 22
+        - nvm use 22
+        - node --version
+        - npm ci --cache .npm --prefer-offline
+    build:
+      commands:
+        - nvm use 22
+        - npx ampx pipeline-deploy --branch $AWS_BRANCH --app-id $AWS_APP_ID
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - nvm use 22
+    build:
+      commands:
+        - npm run build
+  artifacts:
+    baseDirectory: dist
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - .npm/**/*
+      - node_modules/**/*

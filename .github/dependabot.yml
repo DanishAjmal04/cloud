@@ -1,0 +1,19 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      aws-amplify:
+        patterns: ['@aws-amplify/*', 'aws-amplify', 'aws-cdk*', 'constructs']
+      aws-sdk:
+        patterns: ['@aws-sdk/*']
+      lint-format:
+        patterns: ['eslint*', '@eslint/*', 'typescript-eslint', 'prettier', 'globals']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

@@ -1,0 +1,13 @@
+# Gitleaks configuration: default rules plus project allowlist.
+# Run locally with: gitleaks detect --source . --config .gitleaks.toml
+title = "shutterbox gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Generated or placeholder files that contain no real secrets"
+paths = [
+  '''package-lock\.json''',
+  '''scripts/create-stub-outputs\.mjs''',
+]

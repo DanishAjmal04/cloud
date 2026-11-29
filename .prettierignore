@@ -1,0 +1,6 @@
+node_modules
+dist
+coverage
+.amplify
+amplify_outputs.json
+package-lock.json

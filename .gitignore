@@ -1,0 +1,27 @@
+# dependencies
+node_modules/
+.npm/
+
+# build output
+dist/
+coverage/
+*.tsbuildinfo
+
+# Amplify (generated per environment, never commit)
+.amplify/
+amplify_outputs*
+amplifyconfiguration*
+
+# environment / secrets
+.env
+.env.*
+!.env.example
+
+# logs & OS / editor files
+npm-debug.log*
+*.log
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
