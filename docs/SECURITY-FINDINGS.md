@@ -42,15 +42,16 @@ that Amplify pins exactly, which would break `ampx`, so they stay until AWS
 updates the toolchain. Dependabot (`.github/dependabot.yml`) opens a PR when
 that happens.
 
-| Package                | Severity | Advisory            | Why it can't be fixed here                                    |
-| ---------------------- | -------- | ------------------- | ------------------------------------------------------------- |
-| `@graphql-tools/utils` | high     | GHSA-7mx3-vvmw-hjmv | v6–v9 required by Amplify GraphQL codegen; the fix is in v12+ |
-| `zod`                  | high     | GHSA-mrhx-c7xc-m3w5 | Amplify pins `zod@3.25.17` exactly; the fix is in v4          |
-| `glob`                 | moderate | GHSA-3g3m-2fjr-6pw4 | Pinned by the Amplify deployer; the fix is in a later major   |
-| `minimatch`            | moderate | GHSA-g3hv-75wg-m249 | `@aws-amplify/backend-deployer` pins `minimatch@10.2.3`       |
+| Package                | Severity | Advisory            | Why it can't be fixed here                                                               |
+| ---------------------- | -------- | ------------------- | ---------------------------------------------------------------------------------------- |
+| `@graphql-tools/utils` | high     | GHSA-7mx3-vvmw-hjmv | v6–v9 required by Amplify GraphQL codegen; the fix is in v12+                            |
+| `zod`                  | high     | GHSA-mrhx-c7xc-m3w5 | Amplify pins `zod@3.25.17` exactly; the fix is in v4                                     |
+| `glob`                 | moderate | GHSA-3g3m-2fjr-6pw4 | Pinned by the Amplify deployer; the fix is in a later major                              |
+| `minimatch`            | moderate | GHSA-g3hv-75wg-m249 | `@aws-amplify/backend-deployer` pins `minimatch@10.2.3`                                  |
+| `@opentelemetry/core`  | moderate | GHSA-8988-4f7v-96qf | Bundled inside `@aws-amplify/data-construct` (telemetry) at `2.0.0`; can't be overridden |
 
-npm counts every Amplify package that depends on these four as vulnerable too,
-so `npm audit` shows about 44 entries. All of them trace back to the four root
+npm counts every Amplify package that depends on these five as vulnerable too,
+so `npm audit` shows about 47 entries. All of them trace back to the five root
 causes above. The CI step that audits all dependencies is report-only for this
 reason. Snyk tests production dependencies by default and fails on high or
 critical findings.
