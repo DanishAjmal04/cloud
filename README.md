@@ -5,7 +5,7 @@ email), upload pictures, browse everyone's gallery, and manage their own photos.
 Admins can moderate content and see usage stats. The whole backend is
 serverless and defined as code with **AWS Amplify Gen 2**.
 
-**Live app:** `https://main.<your-app-id>.amplifyapp.com` _(fill in after the first deploy)_
+**Live app:** https://main.d2k9vvvgq6ywa8.amplifyapp.com (AWS region `ap-southeast-2`, Sydney)
 
 ## How each requirement is met
 
