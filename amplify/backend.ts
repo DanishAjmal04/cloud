@@ -1,7 +1,8 @@
 import { defineBackend } from '@aws-amplify/backend';
-import { Stack } from 'aws-cdk-lib';
+import { Aspects, CfnResource, type IAspect, Stack } from 'aws-cdk-lib';
 import { Policy, PolicyStatement } from 'aws-cdk-lib/aws-iam';
 import type { Function as LambdaFunction } from 'aws-cdk-lib/aws-lambda';
+import type { IConstruct } from 'constructs';
 import { postConfirmation } from './auth/post-confirmation/resource';
 import { auth } from './auth/resource';
 import { DEFAULT_GROUP, PHOTO_PREFIX, REST_API_NAME } from './constants';
@@ -27,6 +28,27 @@ const backend = defineBackend({
   postConfirmation,
   photoApi,
 });
+
+// ---------------------------------------------------------------------------
+// New AWS accounts on the free plan cap Lambda memory at 512 MB. Amplify's data
+// construct deploys an internal BucketDeployment Lambda with 1536 MB, which
+// such accounts reject ("MemorySize ... must be less than or equal to 512").
+// Clamp every Lambda in the backend so the deploy works on any account.
+// ---------------------------------------------------------------------------
+const MAX_LAMBDA_MEMORY_MB = 512;
+
+class CapLambdaMemory implements IAspect {
+  visit(node: IConstruct): void {
+    if (!(node instanceof CfnResource) || node.cfnResourceType !== 'AWS::Lambda::Function') {
+      return;
+    }
+    const memorySize = (node as CfnResource & { memorySize?: unknown }).memorySize;
+    if (typeof memorySize === 'number' && memorySize > MAX_LAMBDA_MEMORY_MB) {
+      node.addPropertyOverride('MemorySize', MAX_LAMBDA_MEMORY_MB);
+    }
+  }
+}
+Aspects.of(backend.stack).add(new CapLambdaMemory());
 
 const bucket = backend.storage.resources.bucket;
 const photoApiLambda = backend.photoApi.resources.lambda as LambdaFunction;

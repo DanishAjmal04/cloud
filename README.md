@@ -217,16 +217,21 @@ The first call returns `200`. The second returns `401 Unauthorized` because ther
   monitoring get their own stacks.
 - **Branch-aware OAuth URLs:** `AWS_APP_ID`/`AWS_BRANCH` (set by Amplify during builds)
   add the deployed URL to the Cognito callback and logout lists automatically.
+- **512 MB Lambda cap:** new AWS accounts on the free plan reject Lambdas over
+  512 MB. Amplify's data construct ships a 1536 MB helper Lambda, so a CDK aspect
+  in `backend.ts` clamps every function to 512 MB.
 
 ## Troubleshooting
 
-| Problem                                                         | Fix                                                                                      |
-| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Google shows `redirect_uri_mismatch`                            | Add `https://<cognito-domain>/oauth2/idpresponse` to the Google OAuth client (step 2.3). |
-| Build fails with a missing secret                               | Add `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` under Hosting → Secrets, then redeploy.  |
-| Groups show "No group yet" right after the first Google sign-in | Sign out and back in. The token was issued before the trigger finished.                  |
-| Admin tab missing after being added to Admins                   | Sign out and back in to get a fresh token.                                               |
-| `Access Denied` on upload                                       | Check you are in the `Users` or `Admins` group. Group members use the group's IAM role.  |
+| Problem                                                         | Fix                                                                                                                     |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Google shows `redirect_uri_mismatch`                            | Add `https://<cognito-domain>/oauth2/idpresponse` to the Google OAuth client (step 2.3).                                |
+| Build fails with a missing secret                               | Add `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` under Hosting → Secrets, then redeploy.                                 |
+| Groups show "No group yet" right after the first Google sign-in | Sign out and back in. The token was issued before the trigger finished.                                                 |
+| Admin tab missing after being added to Admins                   | Sign out and back in to get a fresh token.                                                                              |
+| `Access Denied` on upload                                       | Check you are in the `Users` or `Admins` group. Group members use the group's IAM role.                                 |
+| Deploy fails with `'MemorySize' ... less than or equal to 512`  | Already handled by the `CapLambdaMemory` aspect in `amplify/backend.ts`.                                                |
+| "Region unavailable" in the AWS console                         | Free-plan accounts are locked to one region. Switch the console to that region (this project runs in `ap-southeast-2`). |
 
 ## Clean up
 
