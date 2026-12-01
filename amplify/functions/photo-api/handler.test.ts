@@ -1,7 +1,7 @@
 import { S3Client } from '@aws-sdk/client-s3';
 import type { APIGatewayProxyEvent, APIGatewayProxyResult, Context } from 'aws-lambda';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { handler, parseGroups } from './handler';
+import { claimTime, handler, parseGroups } from './handler';
 
 function event(
   method: string,
@@ -50,7 +50,33 @@ describe('parseGroups', () => {
   });
 });
 
+describe('claimTime', () => {
+  it.each([
+    ['Tue Dec 01 07:50:00 UTC 2026', '2026-12-01T07:50:00.000Z'],
+    ['1796111639', '2026-12-01T07:53:59.000Z'],
+    [1796111639, '2026-12-01T07:53:59.000Z'],
+    ['not a date', null],
+    ['', null],
+    [undefined, null],
+  ])('parses %j', (raw, expected) => {
+    expect(claimTime(raw)).toBe(expected);
+  });
+});
+
 describe('photo-api handler', () => {
+  it('returns /me when API Gateway passes iat as a date string', async () => {
+    // Shape of claims produced by API Gateway's Cognito authorizer in production.
+    const res = await call(
+      event('GET', '/me', {
+        ...user,
+        iat: 'Tue Dec 01 07:50:00 UTC 2026',
+        exp: 'Tue Dec 01 08:50:00 UTC 2026',
+      }),
+    );
+    expect(res.statusCode).toBe(200);
+    expect(JSON.parse(res.body).tokenIssuedAt).toBe('2026-12-01T07:50:00.000Z');
+  });
+
   it('serves the public health check', async () => {
     const res = await call(event('GET', '/health'));
     expect(res.statusCode).toBe(200);

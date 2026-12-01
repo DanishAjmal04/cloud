@@ -45,6 +45,18 @@ export function parseGroups(raw: unknown): string[] {
     .filter(Boolean);
 }
 
+/**
+ * Time claims (iat, exp, auth_time) arrive from API Gateway's Cognito authorizer
+ * as date strings like "Tue Dec 01 07:50:00 UTC 2026", but as epoch seconds when
+ * a token is decoded elsewhere. Accept both; return null instead of throwing.
+ */
+export function claimTime(raw: unknown): string | null {
+  if (raw === undefined || raw === null || raw === '') return null;
+  const seconds = Number(raw);
+  const date = Number.isFinite(seconds) ? new Date(seconds * 1000) : new Date(String(raw));
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}
+
 function getClaims(event: APIGatewayProxyEvent): Claims | undefined {
   const claims = event.requestContext?.authorizer?.claims as Claims | undefined;
   return claims && typeof claims === 'object' ? claims : undefined;
@@ -125,7 +137,7 @@ export const handler: APIGatewayProxyHandler = async (event) => {
         groups,
         isAdmin,
         identityProvider: claims.identities ? 'Google' : 'Cognito',
-        tokenIssuedAt: claims.iat ? new Date(Number(claims.iat) * 1000).toISOString() : null,
+        tokenIssuedAt: claimTime(claims.iat),
         servedAt: new Date().toISOString(),
       });
       break;
