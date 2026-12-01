@@ -1,0 +1,234 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1090" viewBox="0 0 1400 1090" role="img" aria-labelledby="title desc">
+  <title id="title">Shutterbox serverless architecture</title>
+  <desc id="desc">The React app in the browser loads from Amplify Hosting, signs in through a Cognito user pool federated with Google, calls AppSync GraphQL (backed by DynamoDB) and an API Gateway REST API (backed by a Lambda) with the Cognito ID token, and uploads photos to S3 with Cognito identity pool credentials. A post-confirmation Lambda adds new users to the Users group. CloudWatch collects logs and metrics and sends alarms to SNS. GitHub pushes run GitHub Actions checks and trigger Amplify Hosting to deploy the backend and frontend.</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1L9 5L1 9z" fill="#4a4a4a"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1L9 5L1 9z" fill="#0F6E56"/>
+    </marker>
+    <style>
+      text { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; fill: #2C2C2A; }
+      .h1 { font-size: 26px; font-weight: 700; }
+      .sub { font-size: 14px; fill: #5F5E5A; }
+      .t { font-size: 14.5px; font-weight: 700; }
+      .b { font-size: 12.5px; }
+      .lbl { font-size: 12px; fill: #5F5E5A; }
+      .num { font-size: 12px; font-weight: 700; fill: #ffffff; }
+      .line { stroke: #4a4a4a; stroke-width: 1.4; fill: none; }
+      .dash { stroke: #0F6E56; stroke-width: 1.3; fill: none; stroke-dasharray: 5 4; }
+      .sec rect.k { fill: #FCEBEB; stroke: #A32D2D; }   .sec text { fill: #501313; }
+      .host rect.k { fill: #EEEDFE; stroke: #534AB7; }  .host text { fill: #26215C; }
+      .api rect.k { fill: #FBEAF0; stroke: #993556; }   .api text { fill: #4B1528; }
+      .cmp rect.k { fill: #FAEEDA; stroke: #BA7517; }   .cmp text { fill: #412402; }
+      .sto rect.k { fill: #EAF3DE; stroke: #3B6D11; }   .sto text { fill: #173404; }
+      .mon rect.k { fill: #E1F5EE; stroke: #0F6E56; }   .mon text { fill: #04342C; }
+      .ops rect.k { fill: #E6F1FB; stroke: #185FA5; }   .ops text { fill: #042C53; }
+      .ext rect.k { fill: #F1EFE8; stroke: #5F5E5A; }   .ext text { fill: #2C2C2A; }
+      rect.k { stroke-width: 1.2; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1400" height="1090" fill="#ffffff"/>
+
+  <!-- Title -->
+  <text class="h1" x="30" y="46">Shutterbox: serverless architecture</text>
+  <text class="sub" x="30" y="72">Photo-sharing web app on AWS Amplify Gen 2 · live at https://main.d2k9vvvgq6ywa8.amplifyapp.com</text>
+
+  <!-- Request flow legend -->
+  <g class="ext">
+    <rect class="k" x="930" y="92" width="440" height="128" rx="10"/>
+    <text class="t" x="946" y="116">Request flow</text>
+    <text class="b" x="946" y="138">1  Browser loads the React app from Amplify Hosting</text>
+    <text class="b" x="946" y="157">2  User signs in with Google through the Cognito user pool</text>
+    <text class="b" x="946" y="176">3  GraphQL calls to AppSync carry the Cognito ID token</text>
+    <text class="b" x="946" y="195">4  REST calls to API Gateway carry the Cognito ID token</text>
+    <text class="b" x="946" y="214">5  Identity pool credentials upload and view photos in S3</text>
+  </g>
+
+  <!-- Google (external) -->
+  <g class="ext">
+    <rect class="k" x="320" y="150" width="270" height="60" rx="10"/>
+    <text class="t" x="336" y="175">Google OAuth 2.0</text>
+    <text class="b" x="336" y="196">External identity provider</text>
+  </g>
+  <line class="line" x1="455" y1="210" x2="455" y2="285" marker-end="url(#arr)" marker-start="url(#arr)"/>
+  <text class="lbl" x="467" y="256">OAuth 2.0 federation</text>
+
+  <!-- AWS cloud container -->
+  <rect x="290" y="236" width="900" height="632" rx="16" fill="none" stroke="#7a7a74" stroke-width="1.4" stroke-dasharray="8 6"/>
+  <text class="t" x="1172" y="262" text-anchor="end" style="fill:#5F5E5A">AWS Cloud · ap-southeast-2 (Sydney)</text>
+
+  <!-- Browser -->
+  <g class="ext">
+    <rect class="k" x="30" y="288" width="210" height="544" rx="12"/>
+    <text class="t" x="46" y="316">User's browser</text>
+    <text class="b" x="46" y="338">React 19 + Vite SPA</text>
+    <text class="b" x="46" y="356">Amplify JS + Authenticator</text>
+    <text class="b" x="46" y="392" style="font-weight:700">Screens</text>
+    <text class="b" x="46" y="412">Gallery and upload</text>
+    <text class="b" x="46" y="430">My photos</text>
+    <text class="b" x="46" y="448">Account (REST /me)</text>
+    <text class="b" x="46" y="466">Admin (Admins only)</text>
+  </g>
+
+  <!-- Browser -> column 1 arrows with step numbers -->
+  <line class="line" x1="240" y1="332" x2="318" y2="332" marker-end="url(#arr)"/>
+  <line class="line" x1="240" y1="446" x2="318" y2="446" marker-end="url(#arr)"/>
+  <line class="line" x1="240" y1="560" x2="318" y2="560" marker-end="url(#arr)"/>
+  <line class="line" x1="240" y1="674" x2="318" y2="674" marker-end="url(#arr)"/>
+  <line class="line" x1="240" y1="788" x2="318" y2="788" marker-end="url(#arr)"/>
+  <circle cx="276" cy="332" r="10" fill="#2C2C2A"/><text class="num" x="276" y="336.5" text-anchor="middle">2</text>
+  <circle cx="276" cy="446" r="10" fill="#2C2C2A"/><text class="num" x="276" y="450.5" text-anchor="middle">1</text>
+  <circle cx="276" cy="560" r="10" fill="#2C2C2A"/><text class="num" x="276" y="564.5" text-anchor="middle">3</text>
+  <circle cx="276" cy="674" r="10" fill="#2C2C2A"/><text class="num" x="276" y="678.5" text-anchor="middle">4</text>
+  <circle cx="276" cy="788" r="10" fill="#2C2C2A"/><text class="num" x="276" y="792.5" text-anchor="middle">5</text>
+
+  <!-- Row A: Cognito user pool -> post-confirmation Lambda -->
+  <g class="sec">
+    <rect class="k" x="320" y="288" width="270" height="88" rx="10"/>
+    <text class="t" x="334" y="312">Amazon Cognito user pool</text>
+    <text class="b" x="334" y="332">Google federation · email sign-up</text>
+    <text class="b" x="334" y="349">Groups: Admins, Users</text>
+    <text class="b" x="334" y="366">Issues ID tokens (JWT)</text>
+  </g>
+  <line class="line" x1="590" y1="332" x2="638" y2="332" marker-end="url(#arr)"/>
+  <g class="cmp">
+    <rect class="k" x="640" y="288" width="240" height="88" rx="10"/>
+    <text class="t" x="654" y="312">Lambda · post-confirmation</text>
+    <text class="b" x="654" y="332">Runs on first sign-up / sign-in</text>
+    <text class="b" x="654" y="349">AdminAddUserToGroup → Users</text>
+    <text class="b" x="654" y="366">Node.js 22 · logs kept 1 month</text>
+  </g>
+
+  <!-- Row B: Amplify Hosting -->
+  <g class="host">
+    <rect class="k" x="320" y="402" width="270" height="88" rx="10"/>
+    <text class="t" x="334" y="426">AWS Amplify Hosting</text>
+    <text class="b" x="334" y="446">CDN for the built React app</text>
+    <text class="b" x="334" y="463">main.d2k9vvvgq6ywa8.amplifyapp.com</text>
+    <text class="b" x="334" y="480">HTTPS · redeploys on every push</text>
+  </g>
+
+  <!-- Row C: AppSync -> DynamoDB -->
+  <g class="api">
+    <rect class="k" x="320" y="516" width="270" height="88" rx="10"/>
+    <text class="t" x="334" y="540">AWS AppSync · GraphQL API</text>
+    <text class="b" x="334" y="560">Photo model · user-pool auth</text>
+    <text class="b" x="334" y="577">Owner: full access · signed-in: read</text>
+    <text class="b" x="334" y="594">Admins: delete · live subscriptions</text>
+  </g>
+  <line class="line" x1="590" y1="560" x2="638" y2="560" marker-end="url(#arr)"/>
+  <g class="sto">
+    <rect class="k" x="640" y="516" width="240" height="88" rx="10"/>
+    <text class="t" x="654" y="540">Amazon DynamoDB</text>
+    <text class="b" x="654" y="560">Photo table (managed by AppSync)</text>
+    <text class="b" x="654" y="577">title, caption, S3 path, owner</text>
+    <text class="b" x="654" y="594">uploader name, size, type</text>
+  </g>
+
+  <!-- Row D: API Gateway -> photo-api Lambda -> S3 -->
+  <g class="api">
+    <rect class="k" x="320" y="630" width="270" height="88" rx="10"/>
+    <text class="t" x="334" y="654">Amazon API Gateway · REST</text>
+    <text class="b" x="334" y="674">Stage v1 · Cognito authorizer</text>
+    <text class="b" x="334" y="691">GET /health (public) · GET /me</text>
+    <text class="b" x="334" y="708">/admin/stats · /admin/simulate-error</text>
+  </g>
+  <line class="line" x1="590" y1="674" x2="638" y2="674" marker-end="url(#arr)"/>
+  <g class="cmp">
+    <rect class="k" x="640" y="630" width="240" height="88" rx="10"/>
+    <text class="t" x="654" y="654">Lambda · photo-api</text>
+    <text class="b" x="654" y="674">Node.js 22 · 256 MB</text>
+    <text class="b" x="654" y="691">Checks cognito:groups claim</text>
+    <text class="b" x="654" y="708">Lists S3 for /admin/stats</text>
+  </g>
+  <line class="line" x1="880" y1="674" x2="928" y2="674" marker-end="url(#arr)"/>
+
+  <!-- Row E: identity pool -> S3 -->
+  <g class="sec">
+    <rect class="k" x="320" y="744" width="270" height="88" rx="10"/>
+    <text class="t" x="334" y="768">Cognito identity pool</text>
+    <text class="b" x="334" y="788">Temporary AWS credentials</text>
+    <text class="b" x="334" y="805">IAM role per group</text>
+    <text class="b" x="334" y="822">Users role: write own folder only</text>
+  </g>
+  <line class="line" x1="590" y1="788" x2="928" y2="788" marker-end="url(#arr)"/>
+
+  <!-- Column 3: CloudWatch, SNS, S3 -->
+  <g class="mon">
+    <rect class="k" x="930" y="288" width="240" height="202" rx="10"/>
+    <text class="t" x="944" y="312">Amazon CloudWatch</text>
+    <text class="b" x="944" y="334">Logs: both Lambda functions</text>
+    <text class="b" x="944" y="352">One dashboard with:</text>
+    <text class="b" x="944" y="370">• Lambda invocations, errors</text>
+    <text class="b" x="944" y="388">• REST/GraphQL traffic, 5XX</text>
+    <text class="b" x="944" y="406">• Cognito sign-ins, S3 size</text>
+    <text class="b" x="944" y="424">• Log tables (requests, users)</text>
+    <text class="b" x="944" y="452">4 alarms: Lambda errors ×2,</text>
+    <text class="b" x="944" y="470">REST 5XX, GraphQL 5XX</text>
+  </g>
+  <line class="dash" x1="880" y1="332" x2="928" y2="332" marker-end="url(#arr-teal)"/>
+  <path class="dash" d="M880 650 L905 650 L905 470 L928 470" marker-end="url(#arr-teal)"/>
+  <line class="line" x1="1050" y1="490" x2="1050" y2="514" marker-end="url(#arr)"/>
+
+  <g class="api">
+    <rect class="k" x="930" y="516" width="240" height="88" rx="10"/>
+    <text class="t" x="944" y="540">Amazon SNS</text>
+    <text class="b" x="944" y="560">Topic: Shutterbox alarms</text>
+    <text class="b" x="944" y="577">Email if ALARM_EMAIL is set</text>
+  </g>
+
+  <g class="sto">
+    <rect class="k" x="930" y="630" width="240" height="202" rx="10"/>
+    <text class="t" x="944" y="654">Amazon S3 · photo bucket</text>
+    <text class="b" x="944" y="676">photos/{identityId}/{file}</text>
+    <text class="b" x="944" y="704">Owner: upload, delete</text>
+    <text class="b" x="944" y="722">Signed-in users: view</text>
+    <text class="b" x="944" y="740">Admins: delete any photo</text>
+    <text class="b" x="944" y="758">photo-api Lambda: read, list</text>
+  </g>
+
+  <!-- CI/CD lane -->
+  <text class="t" x="30" y="904" style="fill:#5F5E5A">CI/CD</text>
+  <g class="ext">
+    <rect class="k" x="30" y="920" width="200" height="80" rx="10"/>
+    <text class="t" x="46" y="950">Developer</text>
+    <text class="b" x="46" y="972">git push to main</text>
+  </g>
+  <line class="line" x1="230" y1="960" x2="278" y2="960" marker-end="url(#arr)"/>
+  <g class="ext">
+    <rect class="k" x="280" y="920" width="230" height="80" rx="10"/>
+    <text class="t" x="296" y="950">GitHub repository</text>
+    <text class="b" x="296" y="972">DanishAjmal04/cloud</text>
+  </g>
+  <line class="line" x1="510" y1="960" x2="558" y2="960" marker-end="url(#arr)"/>
+  <g class="ops">
+    <rect class="k" x="560" y="920" width="330" height="80" rx="10"/>
+    <text class="t" x="576" y="944">GitHub Actions CI · every push &amp; PR</text>
+    <text class="b" x="576" y="965">ESLint · Prettier · tsc · Vitest · build</text>
+    <text class="b" x="576" y="984">Gitleaks · CodeQL · Snyk + npm audit</text>
+  </g>
+  <g class="ops">
+    <rect class="k" x="940" y="920" width="430" height="80" rx="10"/>
+    <text class="t" x="956" y="944">Amplify Hosting CI/CD · push to main</text>
+    <text class="b" x="956" y="965">Backend: ampx pipeline-deploy → CloudFormation (CDK)</text>
+    <text class="b" x="956" y="984">Frontend: npm run build → Amplify Hosting CDN</text>
+  </g>
+  <path class="line" d="M395 1000 L395 1022 L1155 1022 L1155 1002" marker-end="url(#arr)"/>
+  <line class="line" x1="1155" y1="920" x2="1155" y2="871" marker-end="url(#arr)"/>
+  <text class="lbl" x="1167" y="900">deploys all stacks</text>
+
+  <!-- Category legend -->
+  <g transform="translate(30 1048)">
+    <g class="sec"><rect class="k" x="0" y="0" width="14" height="14" rx="3"/><text class="b" x="22" y="12" style="fill:#2C2C2A">Identity &amp; security</text></g>
+    <g class="host"><rect class="k" x="168" y="0" width="14" height="14" rx="3"/><text class="b" x="190" y="12" style="fill:#2C2C2A">Hosting</text></g>
+    <g class="api"><rect class="k" x="336" y="0" width="14" height="14" rx="3"/><text class="b" x="358" y="12" style="fill:#2C2C2A">APIs &amp; messaging</text></g>
+    <g class="cmp"><rect class="k" x="504" y="0" width="14" height="14" rx="3"/><text class="b" x="526" y="12" style="fill:#2C2C2A">Compute (Lambda)</text></g>
+    <g class="sto"><rect class="k" x="672" y="0" width="14" height="14" rx="3"/><text class="b" x="694" y="12" style="fill:#2C2C2A">Storage &amp; database</text></g>
+    <g class="mon"><rect class="k" x="840" y="0" width="14" height="14" rx="3"/><text class="b" x="862" y="12" style="fill:#2C2C2A">Monitoring</text></g>
+    <g class="ops"><rect class="k" x="1008" y="0" width="14" height="14" rx="3"/><text class="b" x="1030" y="12" style="fill:#2C2C2A">CI/CD</text></g>
+    <g class="ext"><rect class="k" x="1176" y="0" width="14" height="14" rx="3"/><text class="b" x="1198" y="12" style="fill:#2C2C2A">External / client</text></g>
+  </g>
+</svg>

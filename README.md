@@ -23,22 +23,10 @@ serverless and defined as code with **AWS Amplify Gen 2**.
 
 ## Architecture
 
-```mermaid
-flowchart LR
-  user([Browser<br/>React + Vite]) -->|Sign in| cognito[Cognito User Pool<br/>+ Google IdP]
-  cognito -->|Post Confirmation| pc[Lambda<br/>post-confirmation]
-  pc -->|AdminAddUserToGroup| cognito
-  user -->|GraphQL + ID token| appsync[AppSync API]
-  appsync --> ddb[(DynamoDB<br/>Photo table)]
-  user -->|REST + ID token| apigw[API Gateway<br/>Cognito authorizer]
-  apigw --> api[Lambda<br/>photo-api]
-  api -->|ListObjects| s3[(S3 bucket<br/>photos/…)]
-  user -->|Identity Pool creds| s3
-  pc & api & apigw & appsync -.metrics/logs.-> cw[CloudWatch<br/>dashboard + alarms]
-  cw -.-> sns[SNS topic<br/>email]
-  gh[GitHub main] -->|push| amplify[Amplify Hosting<br/>build + deploy]
-  gh -->|push / PR| ci[GitHub Actions<br/>lint · format · gitleaks · CodeQL · Snyk]
-```
+![Shutterbox architecture diagram](docs/architecture.svg)
+
+A high-resolution PNG for reports and slides is in
+[`docs/architecture.png`](docs/architecture.png).
 
 **Upload flow:** the browser uploads the file straight to S3 with temporary
 Identity Pool credentials (`uploadData`). It then saves the metadata through
